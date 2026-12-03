@@ -1,0 +1,22 @@
+name: Release rehearsal
+
+on:
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  deploy-rehearsal:
+    if: github.ref == 'refs/heads/main' && github.ref_protected
+    environment: production
+    runs-on: ubuntu-latest
+    steps:
+      - name: Confirm access to the deployment dummy
+        env:
+          BOKLI_DEPLOY_TEST_TOKEN: ${{ secrets.BOKLI_DEPLOY_TEST_TOKEN }}
+        run: |
+          test -n "$BOKLI_DEPLOY_TEST_TOKEN" || {
+            echo "::error::Deployment dummy missing from the production environment"
+            exit 1
+          }
+          echo "Deployment dummy available on protected main."
